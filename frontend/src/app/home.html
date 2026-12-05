@@ -1,0 +1,113 @@
+<div class="dashboard-heading">
+  <app-title label="VISTA GENERAL" title="Panel de control" /><a
+    class="button"
+    routerLink="/equipos"
+    ><app-icon kind="users" />Ver inventario</a
+  >
+</div>
+<app-message [text]="error()" />
+@if(loading()){
+<p class="loading-inline" role="status">Cargando panel…</p>
+} @else if(!error()){
+<div class="metrics inventory-metrics">
+  <section class="panel metric">
+    <div class="metric-label">
+      <span>Equipos registrados</span><app-icon kind="chip" />
+    </div>
+    <strong>{{inventory().total}}</strong
+    ><small>Inventario de tus laboratorios</small>
+  </section>
+  <section class="panel metric">
+    <div class="metric-label">
+      <span>Operativos</span><app-icon kind="shield" />
+    </div>
+    <strong>{{inventory().counts['OPERATIVO']}}</strong
+    ><small>Disponibles para uso</small>
+  </section>
+  <section class="panel metric">
+    <div class="metric-label">
+      <span>Averiados</span><app-icon kind="log" />
+    </div>
+    <strong>{{inventory().counts['AVERIADO']}}</strong
+    ><small>Requieren atención</small>
+  </section>
+  <section class="panel metric">
+    <div class="metric-label">
+      <span>En mantenimiento</span><app-icon kind="chip" />
+    </div>
+    <strong>{{inventory().counts['MANTENIMIENTO']}}</strong
+    ><small>Intervención en curso</small>
+  </section>
+  <section class="panel metric"><div class="metric-label"><span>Incidencias abiertas</span><app-icon kind="log" /></div><strong>{{service().openIncidents}}</strong><small>Reportes en seguimiento</small></section>
+  <section class="panel metric"><div class="metric-label"><span>Órdenes activas</span><app-icon kind="shield" /></div><strong>{{service().activeOrders}}</strong><small>Mantenimiento pendiente</small></section>
+  <section class="panel metric"><div class="metric-label"><span>Solicitudes pendientes</span><app-icon kind="grid" /></div><strong>{{calendar().pending}}</strong><small>Reservas por decidir</small></section>
+  <section class="panel metric"><div class="metric-label"><span>Próximas reservas</span><app-icon kind="grid" /></div><strong>{{calendar().upcoming}}</strong><small>Horarios aprobados</small></section>
+</div>
+<div class="dashboard-grid">
+  <section class="panel lab-panel">
+    <div class="section-title">
+      <h2>Laboratorios</h2>
+      <span class="badge cyan"
+        >{{labs().length}} {{labs().length===1?'asignado':'asignados'}}</span
+      >
+    </div>
+    @for(l of labs();track l.id){
+    <div class="lab-line">
+      <div class="lab-icon"><app-icon kind="chip" /></div>
+      <div>
+        <strong
+          >{{l.name==='Laboratorio piloto · por confirmar'?'Laboratorio
+          piloto':l.name}}</strong
+        ><small>{{l.code}}</small>
+      </div>
+      <span
+        class="badge"
+        [class.green]="l.active"
+        [class.muted-badge]="!l.active"
+        >{{l.active?'Activo':'Inactivo'}}</span
+      >
+    </div>
+    } @empty{
+    <p class="empty">No tienes laboratorios asignados.</p>
+    }
+    <div class="inventory-status-row">
+      <span>Equipos dados de baja</span
+      ><strong>{{inventory().counts['BAJA']}}</strong>
+    </div>
+  </section>
+  <section class="panel quick-panel">
+    <div class="section-title">
+      <h2>Accesos rápidos</h2>
+      <app-icon kind="grid" />
+    </div>
+    <a class="quick-link" routerLink="/equipos"
+      ><app-icon kind="chip" /><span
+        >Inventario de equipos<small>Fichas, estados e historial</small></span
+      ><span aria-hidden="true">›</span></a
+    >
+    <a class="quick-link" routerLink="/laboratorios"
+      ><app-icon kind="grid" /><span
+        >Laboratorios<small>Ubicaciones y capacidad</small></span
+      ><span aria-hidden="true">›</span></a
+    >
+    <a class="quick-link" routerLink="/incidencias"><app-icon kind="log" /><span>Incidencias<small>Reportes y seguimiento técnico</small></span><span aria-hidden="true">›</span></a>
+    <a class="quick-link" routerLink="/mantenimiento"><app-icon kind="shield" /><span>Mantenimiento<small>Órdenes e intervenciones</small></span><span aria-hidden="true">›</span></a>
+    <a class="quick-link" routerLink="/reservas"><app-icon kind="grid" /><span>Reservas<small>Agenda y horarios del laboratorio</small></span><span aria-hidden="true">›</span></a>
+    @if(canReport()){<a class="quick-link" routerLink="/reportes"><app-icon kind="log" /><span>Reportes<small>Indicadores por periodo y laboratorio</small></span><span aria-hidden="true">›</span></a>}
+    @if(auth.isAdmin()){<a class="quick-link" routerLink="/usuarios"
+      ><app-icon kind="users" /><span
+        >Usuarios y permisos<small>Administrar cuentas</small></span
+      ><span aria-hidden="true">›</span></a
+    ><a class="quick-link" routerLink="/auditoria"
+      ><app-icon kind="log" /><span
+        >Registro de auditoría<small>Consultar movimientos</small></span
+      ><span aria-hidden="true">›</span></a
+    >}
+    <a class="quick-link" routerLink="/cuenta"
+      ><app-icon kind="shield" /><span
+        >Mi cuenta<small>Perfil y contraseña</small></span
+      ><span aria-hidden="true">›</span></a
+    >
+  </section>
+</div>
+}

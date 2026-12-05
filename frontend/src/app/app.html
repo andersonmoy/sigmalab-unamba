@@ -1,0 +1,25 @@
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i><div class="scan"></div></div>
+@if(auth.me()&&!auth.me()?.mustChange){
+<div class="workspace">
+  <a class="skip-link" href="#main-content" (click)="$event.preventDefault(); mainContent.focus()">Saltar al contenido</a>
+  <header class="panel app-header">
+    <a class="brand" routerLink="/inicio" aria-label="SIGMALAB, inicio"><app-icon kind="chip" /><div><strong>SIGMALAB <span>UNAMBA</span></strong><small>GESTIÓN DE LABORATORIOS</small></div></a>
+    <div class="user-bar"><div class="avatar">{{auth.me()?.name?.slice(0,1)?.toUpperCase()}}</div><div><strong>{{auth.me()?.name}}</strong><small>{{auth.roleNames()}}</small></div><button class="icon-button" title="Cerrar sesión" aria-label="Cerrar sesión" [disabled]="busy()" (click)="logout()"><app-icon kind="exit" /></button></div>
+  </header>
+  <nav class="main-nav" aria-label="Navegación principal">
+    <a routerLink="/inicio" routerLinkActive="selected" ariaCurrentWhenActive="page"><app-icon kind="grid" />Panel</a>
+    <a routerLink="/equipos" routerLinkActive="selected" ariaCurrentWhenActive="page"><app-icon kind="chip" />Equipos</a>
+    <a routerLink="/incidencias" routerLinkActive="selected" ariaCurrentWhenActive="page"><app-icon kind="log" />Incidencias</a>
+    <a routerLink="/mantenimiento" routerLinkActive="selected" ariaCurrentWhenActive="page"><app-icon kind="shield" />Mantenimiento</a>
+    <a routerLink="/reservas" routerLinkActive="selected" ariaCurrentWhenActive="page"><app-icon kind="grid" />Reservas</a>
+    @if(canReport()){<a routerLink="/reportes" routerLinkActive="selected" ariaCurrentWhenActive="page"><app-icon kind="log" />Reportes</a>}
+    <a routerLink="/laboratorios" routerLinkActive="selected" ariaCurrentWhenActive="page"><app-icon kind="grid" />Laboratorios</a>
+    @if(auth.isAdmin()){
+    <a routerLink="/usuarios" routerLinkActive="selected" ariaCurrentWhenActive="page"><app-icon kind="users" />Usuarios</a>
+    <a routerLink="/auditoria" routerLinkActive="selected" ariaCurrentWhenActive="page"><app-icon kind="log" />Auditoría</a>}
+    <a routerLink="/cuenta" routerLinkActive="selected" ariaCurrentWhenActive="page"><app-icon kind="shield" />Mi cuenta</a>
+  </nav>
+  <main #mainContent id="main-content" tabindex="-1"><app-message [text]="error()" /><router-outlet /></main>
+  <footer><span>SIGMALAB <b>UNAMBA</b></span><span>Ingeniería Informática y Sistemas</span></footer>
+</div>
+}@else{<router-outlet />}

@@ -1,0 +1,12 @@
+.env
+.env.*
+.git
+logs
+backups
+frontend/node_modules
+frontend/dist
+backend/target
+
+frontend/.angular/
+
+respaldos/

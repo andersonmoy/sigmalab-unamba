@@ -1,0 +1,1 @@
+Estos archivos son referencias del usuario. El HTML es una maqueta con credenciales ficticias y almacenamiento local, no la aplicacion entregada. El frontend real esta en frontend/ y usa Angular.

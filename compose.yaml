@@ -1,0 +1,32 @@
+name: sigmalab
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sigmalab
+      POSTGRES_USER: sigmalab
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Ejecute Iniciar-SIGMALAB.ps1}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sigmalab -d sigmalab"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/sigmalab
+      DB_USER: sigmalab
+      DB_PASSWORD: ${DB_PASSWORD}
+      BOOTSTRAP_PASSWORD: ${BOOTSTRAP_PASSWORD}
+      COOKIE_SECURE: "false"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8095}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  database:

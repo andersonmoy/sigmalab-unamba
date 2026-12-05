@@ -1,0 +1,33 @@
+<div class="dashboard-heading"><app-title label="GESTIÓN TÉCNICA" title="Planes preventivos" />
+  <div class="heading-actions"><a class="button" routerLink="/mantenimiento">Ver órdenes</a><button class="primary" (click)="newPlan()">+ Nuevo plan</button></div></div>
+<app-message [text]="error()" /><app-message [text]="notice()" [success]="true" />
+<section class="panel"><form class="inventory-filters" (ngSubmit)="load(0)"><div><label for="plan-lab">Laboratorio</label>
+  <select id="plan-lab" name="lab" [(ngModel)]="labId"><option value="">Todos los asignados</option>
+  @for(l of labs();track l.id){@if(canCoordinate(l.id)){<option [value]="l.id">{{l.name}}</option>}}</select></div>
+  <button type="submit" [disabled]="loading()">Filtrar</button></form>
+  <p class="muted">{{total()}} planes · las órdenes se generan al vencer la fecha</p>
+  @if(loading()){<p role="status">Cargando planes…</p>}@else{
+  <div class="table-wrap"><table><thead><tr><th>Equipo</th><th>Técnico</th><th>Frecuencia</th><th>Próxima fecha</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+    @for(p of items();track p.id){<tr><td><strong>{{p.equipment_code}}</strong><small>{{p.equipment_name}} · {{labName(p.lab_id)}}</small></td>
+      <td>{{p.technician_name}}</td><td>Cada {{p.interval_days}} días</td><td>{{p.next_due}}</td>
+      <td><span class="badge" [class.green]="p.active" [class.warning]="due(p)">{{p.active?(due(p)?'Vencido':'Activo'):'Pausado'}}</span></td>
+      <td><button (click)="edit(p)">Editar</button> @if(due(p)){<button [disabled]="busy()" (click)="generate(p)">Generar orden</button>}</td></tr>}
+  </tbody></table>@if(!items().length){<p class="empty">No hay planes registrados para este filtro.</p>}</div>}
+  <div class="pagination"><button [disabled]="loading()||page()===0" (click)="load(page()-1)">Anterior</button><span>Página {{page()+1}}</span>
+    <button [disabled]="loading()||(page()+1)*25>=total()" (click)="load(page()+1)">Siguiente</button></div>
+</section>
+@if(editor()){<app-modal [title]="selected?'Editar plan preventivo':'Nuevo plan preventivo'" [busy]="busy()" (closed)="editor.set(false)">
+  <app-message [text]="formError()" /><form #planForm="ngForm" (ngSubmit)="save()">
+    @if(!selected){<label for="plan-search">Buscar equipo</label><div class="service-search"><input id="plan-search" name="search" [(ngModel)]="equipmentQuery" (ngModelChange)="queryChanged()" maxlength="120" /><button type="button" [disabled]="searching()" (click)="searchEquipment()">{{searching()?'Buscando…':'Buscar'}}</button></div>
+      <label for="plan-equipment">Equipo *</label><select id="plan-equipment" name="equipment" [(ngModel)]="form.equipmentId" (ngModelChange)="loadTechnicians()" [disabled]="searching()" required>
+        <option value="">Seleccione un equipo</option>@for(e of equipment();track e.id){<option [value]="e.id">{{e.code}} · {{e.name}}</option>}</select>
+    }@else{<p><strong>{{selected.equipment_code}}</strong> · {{selected.equipment_name}}</p>}
+    <label for="plan-tech">Técnico *</label><select id="plan-tech" name="tech" [(ngModel)]="form.assignedId" required><option value="">Seleccione técnico</option>
+      @for(t of technicians();track t.id){<option [value]="t.id">{{t.display_name}}</option>}</select>
+    @if(form.equipmentId&&!technicians().length){<p class="helper" role="status">No hay técnicos habilitados para el laboratorio de este equipo. @if(auth.isAdmin()){Crea o habilita una cuenta con rol Técnico en <a routerLink="/usuarios">Usuarios</a> y completa su primer cambio de clave.}@else{Solicita al administrador que habilite una cuenta con rol Técnico y complete su primer cambio de clave.}</p>}
+    <div class="form-grid"><div><label for="plan-interval">Frecuencia en días *</label><input id="plan-interval" type="number" name="interval" [(ngModel)]="form.intervalDays" min="7" max="365" required /></div>
+      <div><label for="plan-date">Próxima fecha *</label><input id="plan-date" type="date" name="date" [(ngModel)]="form.nextDue" required /></div></div>
+    <label for="plan-checklist">Actividades previstas *</label><textarea id="plan-checklist" name="checklist" [(ngModel)]="form.checklist" required maxlength="2000" rows="4"></textarea>
+    @if(selected){<label class="checkbox-row"><input type="checkbox" name="active" [(ngModel)]="form.active" />Plan activo</label>}
+    <button class="primary wide" type="submit" [disabled]="planForm.invalid||busy()">Guardar plan</button>
+  </form></app-modal>}

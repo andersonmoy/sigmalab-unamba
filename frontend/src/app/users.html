@@ -1,0 +1,123 @@
+<app-title
+  label="ADMINISTRACIÓN"
+  title="Usuarios y permisos"
+/>
+<app-message [text]="error()" /><app-message
+  [text]="notice()"
+  [success]="true"
+/>
+<section class="panel">
+  <div class="toolbar">
+    <div>
+      <h2>Cuentas del sistema</h2>
+      <span class="muted">{{users().length}} cuentas registradas</span>
+    </div>
+    <button class="primary" [disabled]="loading()" (click)="edit(null)">
+      Crear usuario
+    </button>
+  </div>
+  <label class="sr-only" for="search-users">Buscar usuarios</label
+  ><input
+    class="search"
+    id="search-users"
+    placeholder="Buscar por nombre o usuario…"
+    [(ngModel)]="filter"
+  />
+  @if(loading()){
+  <p role="status">Cargando usuarios…</p>
+  }@else{
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Roles</th>
+          <th>Estado</th>
+          <th>Acceso</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(u of filtered();track u.id){
+        <tr>
+          <td>
+            <strong>{{u.name}}</strong
+            ><small
+              >{{'@'+u.username}}{{u.id===auth.me()?.id?' · Tú':''}}</small
+            >
+          </td>
+          <td>
+            @for(g of u.grants;track $index){<span class="role-item"
+              >{{labels[g.role]}}<small>{{scope(g)}}</small></span
+            >}
+          </td>
+          <td>
+            <span
+              class="badge"
+              [class.green]="u.active"
+              [class.muted-badge]="!u.active"
+              >{{u.active?'Activo':'Inactivo'}}</span
+            >
+          </td>
+          <td>{{u.mustChange?'Clave inicial':'Personalizado'}}</td>
+          <td>
+            <div class="row-actions">
+              <button (click)="edit(u)">Editar</button
+              ><button [disabled]="!u.active" (click)="confirmReset(u)">
+                Recuperar
+              </button>
+            </div>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    @if(!filtered().length){
+    <p class="empty">No se encontraron usuarios para esa búsqueda.</p>
+    }
+  </div>
+  }
+</section>
+@if(editor()){<app-user-editor
+  [account]="editing()"
+  [labs]="labs()"
+  (closed)="editor.set(false)"
+  (saved)="saved()"
+/>} @if(reset();as user){<app-modal
+  title="Recuperar acceso"
+  [busy]="busy()"
+  (closed)="reset.set(null)"
+  ><p>
+    Se generará un código de un solo uso para <strong>{{user.name}}</strong>.
+    Sus sesiones actuales se revocarán.
+  </p>
+  <p>
+    Verifica su identidad antes de entregarle el código. El sistema no lo envía
+    por correo.
+  </p>
+  <app-message [text]="resetError()" />
+  <div class="form-actions">
+    <button [disabled]="busy()" (click)="reset.set(null)">Cancelar</button
+    ><button class="primary" [disabled]="busy()" (click)="issue()">
+      {{busy()?'Generando…':'Generar código'}}
+    </button>
+  </div></app-modal
+>} @if(code();as recovery){<app-modal
+  title="Código de recuperación"
+  (closed)="closeCode()"
+  ><p>Usuario: <strong>{{recovery.username}}</strong></p>
+  <label for="reset-code">Copia el código antes de cerrar</label
+  ><textarea
+    id="reset-code"
+    readonly
+    rows="3"
+    [value]="recovery.code"
+  ></textarea>
+  <p class="helper">
+    Vence: {{date(recovery.expiresAt)}}. Se muestra una sola vez. Entrégalo
+    únicamente a la persona identificada.
+  </p>
+  <button class="primary wide" (click)="closeCode()">
+    Ya guardé el código
+  </button></app-modal
+>}

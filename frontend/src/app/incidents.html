@@ -1,0 +1,69 @@
+<div class="dashboard-heading">
+  <app-title label="SEGUIMIENTO TÉCNICO" title="Incidencias" />
+  <button class="primary" (click)="newReport()">+ Reportar incidencia</button>
+</div>
+<app-message [text]="error()" /><app-message [text]="notice()" [success]="true" />
+<section class="panel">
+  <form class="inventory-filters" (ngSubmit)="load(0)">
+    <div><label for="incident-lab">Laboratorio</label><select id="incident-lab" name="lab" [(ngModel)]="labId">
+      <option value="">Todos los asignados</option>@for(l of labs();track l.id){<option [value]="l.id">{{l.name}}</option>}
+    </select></div>
+    <div><label for="incident-status">Estado</label><select id="incident-status" name="status" [(ngModel)]="status">
+      <option value="">Todos</option>@for(s of stateKeys;track s){<option [value]="s">{{states[s]}}</option>}
+    </select></div><button type="submit" [disabled]="loading()">Filtrar</button>
+  </form>
+  <p class="muted">{{total()}} incidencias</p>
+  @if(loading()){<p role="status">Cargando incidencias…</p>}@else{
+  <div class="table-wrap"><table><thead><tr><th>Código / Asunto</th><th>Equipo</th><th>Laboratorio</th><th>Prioridad</th><th>Estado</th><th></th></tr></thead><tbody>
+    @for(i of items();track i.id){<tr><td><strong>{{i.code}}</strong><small>{{i.title}}</small></td>
+      <td>{{i.equipment_code}}<small>{{i.equipment_name}}</small></td><td>{{labName(i.lab_id)}}</td>
+      <td>{{i.priority}}</td><td><span class="badge" [class.green]="i.status==='CERRADA'" [class.warning]="i.status==='EN_ESPERA'" [class.danger]="i.priority==='CRITICA'&&i.status!=='CERRADA'">{{states[i.status]}}</span></td>
+      <td><button (click)="open(i.id)">Ver ficha</button></td></tr>}
+  </tbody></table>@if(!items().length){<p class="empty">No hay incidencias para estos filtros.</p>}</div>}
+  <div class="pagination"><button [disabled]="loading()||page()===0" (click)="load(page()-1)">Anterior</button><span>Página {{page()+1}}</span><button [disabled]="loading()||(page()+1)*25>=total()" (click)="load(page()+1)">Siguiente</button></div>
+</section>
+@if(editor()){
+<app-modal title="Reportar incidencia" [busy]="busy()" (closed)="editor.set(false)">
+  <app-message [text]="formError()" />
+  <form #reportNgForm="ngForm" (ngSubmit)="report()">
+    <label for="find-equipment">Buscar equipo por código o nombre</label>
+    <div class="service-search"><input id="find-equipment" name="equipmentQuery" [(ngModel)]="equipmentQuery" maxlength="120" /><button type="button" (click)="searchEquipment()">Buscar</button></div>
+    <label for="report-equipment">Equipo *</label><select id="report-equipment" name="equipmentId" [(ngModel)]="reportForm.equipmentId" required>
+      <option value="">Seleccione un equipo</option>@for(e of equipment();track e.id){<option [value]="e.id">{{e.code}} · {{e.name}}</option>}
+    </select>
+    <label for="report-title">Asunto *</label><input id="report-title" name="title" [(ngModel)]="reportForm.title" required maxlength="120" />
+    <label for="report-description">Descripción *</label><textarea id="report-description" name="description" [(ngModel)]="reportForm.description" required minlength="8" maxlength="2000" rows="4"></textarea>
+    <button class="primary wide" type="submit" [disabled]="reportNgForm.invalid||busy()">Registrar incidencia</button>
+  </form>
+</app-modal>}
+@if(selected();as i){
+<app-modal [title]="i.code+' · '+i.title" [busy]="busy()" (closed)="selected.set(null)">
+  <app-message [text]="formError()" />
+  <div class="service-summary"><span class="badge cyan">{{states[i.status]}}</span><span class="badge">{{i.priority}}</span><span>{{labName(i.lab_id)}}</span></div>
+  <p class="muted">Registrada: {{date(i.created_at)}}</p>
+  <h3>Reporte</h3><p class="equipment-notes">{{i.description}}</p>
+  @if(i.diagnosis){<h3>Diagnóstico</h3><p class="equipment-notes">{{i.diagnosis}}</p>}
+  @if(i.resolution){<h3>Solución</h3><p class="equipment-notes">{{i.resolution}}</p>}
+  @if(canCoordinate(i.lab_id)&&i.status!=='CERRADA'&&i.status!=='CANCELADA'){
+    <a class="button service-link" [routerLink]="['/mantenimiento']" [queryParams]="{equipo:i.equipment_id,incidencia:i.id}">Crear orden correctiva</a>}
+  @if(options(i).length){<form #change="ngForm" (ngSubmit)="transition()" class="service-actions">
+    <h3>Actualizar seguimiento</h3>
+    <label for="incident-next">Nueva etapa *</label><select id="incident-next" name="next" [(ngModel)]="changeForm.status" required>
+      <option value="">Seleccione la etapa</option>@for(s of options(i);track s){<option [value]="s">{{states[s]}}</option>}
+    </select>
+    @if(changeForm.status==='ASIGNADA'){
+      <label for="incident-tech">Técnico *</label><select id="incident-tech" name="tech" [(ngModel)]="changeForm.assignedId" required>
+        <option value="">Seleccione técnico</option>@for(t of technicians();track t.id){<option [value]="t.id">{{t.display_name}}</option>}
+      </select>
+      <label for="incident-priority">Prioridad</label><select id="incident-priority" name="priority" [(ngModel)]="changeForm.priority">
+        <option value="BAJA">Baja</option><option value="MEDIA">Media</option><option value="ALTA">Alta</option><option value="CRITICA">Crítica</option>
+      </select>}
+    @if(changeForm.status==='RESUELTA'){
+      <label for="incident-diagnosis">Diagnóstico *</label><textarea id="incident-diagnosis" name="diagnosis" [(ngModel)]="changeForm.diagnosis" required minlength="8" maxlength="2000"></textarea>
+      <label for="incident-solution">Solución *</label><textarea id="incident-solution" name="solution" [(ngModel)]="changeForm.resolution" required minlength="8" maxlength="2000"></textarea>}
+    <label for="incident-note">Motivo / observación *</label><textarea id="incident-note" name="note" [(ngModel)]="changeForm.note" required minlength="8" maxlength="2000"></textarea>
+    <button type="submit" class="primary wide" [disabled]="change.invalid||busy()">Guardar cambio</button>
+  </form>}
+  <h3 class="history-title">Historial</h3>
+  @for(ev of events();track ev.id){<div class="history-entry"><strong>{{ev.actor}} · {{states[ev.new_status]}}</strong><small>{{date(ev.at)}}</small><p class="equipment-notes">{{ev.note}}</p></div>}
+</app-modal>}

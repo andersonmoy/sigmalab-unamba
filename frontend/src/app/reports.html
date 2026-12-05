@@ -1,0 +1,34 @@
+<div class="dashboard-heading"><app-title label="ANÁLISIS OPERATIVO" title="Indicadores y reportes" /></div>
+<app-message [text]="error()" />
+<section class="panel report-filters"><form (ngSubmit)="load()" #filters="ngForm">
+  <div><label for="report-lab">Laboratorio</label><select id="report-lab" name="lab" [(ngModel)]="labId" required>
+    @for(l of labs();track l.id){<option [value]="l.id">{{l.name}}</option>}
+  </select></div>
+  <div><label for="report-from">Desde</label><input type="date" id="report-from" name="from" [(ngModel)]="from" required /></div>
+  <div><label for="report-to">Hasta</label><input type="date" id="report-to" name="to" [(ngModel)]="to" required /></div>
+  <button class="primary" type="submit" [disabled]="filters.invalid||loading()">Consultar</button>
+  @if(report()){<a class="button" [href]="csvUrl()" download>Exportar equipos CSV</a>}
+</form></section>
+@if(loading()){<p role="status">Calculando indicadores…</p>}
+@if(report();as r){
+<p class="report-cutoff">Periodo {{r.from}} al {{r.to}} · Corte: {{date(r.cutoff)}} · Zona: {{r.zone}}</p>
+<div class="metrics inventory-metrics report-metrics">
+  <section class="panel metric"><div class="metric-label"><span>Incidencias registradas</span></div><strong>{{r.incidentsCreated}}</strong><small>En el periodo</small></section>
+  <section class="panel metric"><div class="metric-label"><span>Primera atención</span></div><strong>{{hours(r.firstAttentionHours)}}</strong><small>{{r.incidentsAttended}} atendidas de {{r.incidentsCreated}} creadas</small></section>
+  <section class="panel metric"><div class="metric-label"><span>Hasta resolución</span></div><strong>{{hours(r.resolutionHours)}}</strong><small>{{r.incidentsResolved}} resueltas de las creadas</small></section>
+  <section class="panel metric"><div class="metric-label"><span>Seguimiento completo</span></div><strong>{{percent(r.completeFollowupPercent)}}</strong><small>{{r.incidentsClosed}} cerradas durante el periodo</small></section>
+  <section class="panel metric"><div class="metric-label"><span>Costo técnico confirmado</span></div><strong>S/ {{r.verifiedCostPen}}</strong><small>{{r.verifiedOrders}} órdenes verificadas y finalizadas en el periodo</small></section>
+  <section class="panel metric"><div class="metric-label"><span>Reservas aprobadas</span></div><strong>{{r.approvedReservations}}</strong><small>{{hours(r.plannedHours)}} planificadas</small></section>
+</div>
+<div class="dashboard-grid">
+  <section class="panel"><h2>Incidencias por mes</h2>
+    @for(m of r.monthlyIncidents;track m.month){<div class="report-chart-row"><span>{{m.month}}</span><div class="report-track"><div [style.width]="width(m.total)"></div></div><strong>{{m.total}}</strong></div>}
+    @if(!r.monthlyIncidents.length){<p class="empty">Sin incidencias en el periodo.</p>}
+  </section>
+  <section class="panel"><h2>Equipos con más reportes</h2>
+    @for(e of r.topFailures;track e.code){<div class="inventory-status-row"><span>{{e.code}} · {{e.name}}</span><strong>{{e.total}}</strong></div>}
+    @if(!r.topFailures.length){<p class="empty">Sin incidencias para mostrar.</p>}
+  </section>
+</div>
+<p class="helper report-note">Los tiempos usan horas corridas; no son un acuerdo de atención. Los costos son los registrados en órdenes verificadas, no gastos contables. Las horas reservadas indican planificación, no uso real. Sin muestra para un promedio o porcentaje se muestra “Sin datos”.</p>
+}

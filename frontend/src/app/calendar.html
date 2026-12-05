@@ -1,0 +1,89 @@
+<div class="dashboard-heading"><app-title label="AGENDA DE LABORATORIOS" title="Reservas" />
+  @if(canRequest(labId)&&selectedLab()?.active){<button class="primary" (click)="newBooking()">+ Solicitar horario</button>}
+</div>
+<app-message [text]="error()" /><app-message [text]="notice()" [success]="true" />
+<div class="calendar-toolbar panel">
+  <div><label for="booking-lab">Laboratorio</label><select id="booking-lab" name="lab" [(ngModel)]="labId" (ngModelChange)="refresh()">
+    @for(l of labs();track l.id){<option [value]="l.id">{{l.name}}</option>}
+  </select></div>
+  <div><span class="muted">Capacidad</span><strong>{{selectedLab()?.capacity||'Por definir'}}</strong></div>
+  <div><span class="muted">Horario semanal</span><strong>{{hours().length}} días configurados</strong></div>
+  @if(canCoordinate(labId)){
+    <button (click)="editHours()" [disabled]="!selectedLab()?.active">Configurar horario</button>
+    <button (click)="newBlock()" [disabled]="!selectedLab()?.active">Bloquear horario</button>}
+</div>
+@if(!hours().length&&labId){<p class="message">Configura el horario de este laboratorio antes de solicitar reservas. Ningún horario institucional se ha supuesto.</p>}
+<section class="panel calendar-section">
+  <div class="section-title"><h2>Solicitudes y reservas</h2><span class="muted">{{total()}} registros</span></div>
+  @if(loading()){<p role="status">Cargando agenda…</p>}@else{
+  <div class="table-wrap"><table><thead><tr><th>Código</th><th>Actividad</th><th>Inicio</th><th>Fin</th><th>Asistentes</th><th>Estado</th><th></th></tr></thead><tbody>
+    @for(r of items();track r.id){<tr><td><strong>{{r.code}}</strong></td><td>{{r.activity}}</td>
+      <td>{{date(r.starts_at)}}</td><td>{{date(r.ends_at)}}</td><td>{{r.attendees}}</td>
+      <td><span class="badge" [class.green]="r.status==='APROBADA'" [class.warning]="r.status==='SOLICITADA'">{{states[r.status]}}</span></td>
+      <td>@if(canView(r)){<button (click)="open(r.id)">Ver ficha</button>}</td></tr>}
+  </tbody></table>@if(!items().length){<p class="empty">No hay reservas visibles en este laboratorio.</p>}</div>}
+  <div class="pagination"><button [disabled]="loading()||page()===0" (click)="refresh(page()-1)">Anterior</button><span>Página {{page()+1}}</span><button [disabled]="loading()||(page()+1)*25>=total()" (click)="refresh(page()+1)">Siguiente</button></div>
+</section>
+@if(blocks().length){<section class="panel calendar-section"><div class="section-title"><h2>Horarios bloqueados</h2></div>
+  @for(b of blocks();track b.id){<div class="calendar-block"><span>{{date(b.starts_at)}} – {{date(b.ends_at)}}</span>
+    @if(canCoordinate(labId)){<button [disabled]="busy()" (click)="openBlockCancel(b)">Liberar</button>}</div>}
+</section>}
+@if(bookingEditor()){
+<app-modal title="Solicitar laboratorio" [busy]="busy()" (closed)="bookingEditor.set(false)">
+  <app-message [text]="formError()" /><form #bookingNg="ngForm" (ngSubmit)="submit()">
+    <p class="muted">{{selectedLab()?.name}} · {{selectedLab()?.capacity||0}} personas de aforo</p>
+    <label for="booking-activity">Actividad / curso *</label><input id="booking-activity" name="activity" [(ngModel)]="form.activity" required maxlength="160" />
+    <div class="form-grid"><div><label for="booking-start">Inicio (hora de Perú) *</label><input type="datetime-local" id="booking-start" name="start" [(ngModel)]="form.startsLocal" required /></div>
+      <div><label for="booking-end">Fin (hora de Perú) *</label><input type="datetime-local" id="booking-end" name="end" [(ngModel)]="form.endsLocal" required /></div></div>
+    <label for="booking-attendees">Asistentes *</label><input type="number" id="booking-attendees" name="attendees" [(ngModel)]="form.attendees" min="1" [max]="selectedLab()?.capacity||1000" required />
+    <label for="booking-notes">Observaciones</label><textarea id="booking-notes" name="notes" [(ngModel)]="form.notes" maxlength="1000" rows="2"></textarea>
+    @if(canCoordinate(labId)){<label class="calendar-check"><input type="checkbox" name="direct" [(ngModel)]="form.direct" /> Registrar reserva operativa directamente</label>
+      @if(form.direct){<label for="direct-reason">Motivo de registro directo *</label><textarea id="direct-reason" name="reason" [(ngModel)]="form.reason" required minlength="8" maxlength="1000"></textarea>}}
+    <button class="primary wide" type="submit" [disabled]="bookingNg.invalid||busy()">{{form.direct?'Registrar reserva':'Enviar solicitud'}}</button>
+  </form>
+</app-modal>}
+@if(selected();as r){<app-modal [title]="r.code+' · '+r.activity" [busy]="busy()" (closed)="selected.set(null)">
+  <app-message [text]="formError()" />
+  <div class="service-summary"><span class="badge cyan">{{states[r.status]}}</span><span>{{date(r.starts_at)}} – {{date(r.ends_at)}}</span><span>{{r.attendees}} asistentes</span></div>
+  @if(r.notes){<h3>Observaciones</h3><p class="equipment-notes">{{r.notes}}</p>}
+  @if(r.decision_reason){<h3>Decisión</h3><p class="equipment-notes">{{r.decision_reason}}</p>}
+  @if((r.status==='SOLICITADA'&&canCoordinate(r.lab_id))||canCancel(r)){
+    <form #decisionNg="ngForm" (ngSubmit)="decide()" class="service-actions">
+      <h3>Gestionar reserva</h3><label for="reservation-action">Acción *</label><select id="reservation-action" name="action" [(ngModel)]="decision.action" required>
+        <option value="">Seleccione una acción</option>
+        @if(r.status==='SOLICITADA'&&canCoordinate(r.lab_id)){<option value="APROBADA">Aprobar</option><option value="RECHAZADA">Rechazar</option>}
+        @if(canCancel(r)){<option value="CANCELADA">Cancelar</option>}
+      </select>
+      <label for="reservation-reason">Motivo *</label><textarea id="reservation-reason" name="reason" [(ngModel)]="decision.reason" required minlength="8" maxlength="1000"></textarea>
+      <button type="submit" class="primary wide" [disabled]="decisionNg.invalid||busy()">Guardar decisión</button>
+    </form>}
+  <h3 class="history-title">Historial</h3>@for(e of events();track e.id){<div class="history-entry"><strong>{{e.actor}} · {{states[e.new_status]}}</strong><small>{{date(e.at)}}</small><p>{{e.reason}}</p></div>}
+</app-modal>}
+@if(hoursEditor()){
+<app-modal title="Horario del laboratorio" [busy]="busy()" (closed)="hoursEditor.set(false)">
+  <app-message [text]="formError()" /><p class="muted">Configura los días y horas confirmados para {{selectedLab()?.name}}. Los horarios vacíos no admiten reservas.</p>
+  <form #hoursNg="ngForm" (ngSubmit)="saveHours()">
+    @for(d of days();track d.weekday){<div class="calendar-day"><label class="calendar-check"><input type="checkbox" [name]="'day'+d.weekday" [(ngModel)]="d.enabled" />{{d.name}}</label>
+      <input type="time" [name]="'opens'+d.weekday" [(ngModel)]="d.opens" [disabled]="!d.enabled" [required]="d.enabled" aria-label="Apertura {{d.name}}" />
+      <input type="time" [name]="'closes'+d.weekday" [(ngModel)]="d.closes" [disabled]="!d.enabled" [required]="d.enabled" aria-label="Cierre {{d.name}}" /></div>}
+    <button class="primary wide" type="submit" [disabled]="hoursNg.invalid||busy()">Guardar horario</button>
+  </form>
+</app-modal>}
+@if(blockEditor()){
+<app-modal title="Bloquear horario" [busy]="busy()" (closed)="blockEditor.set(false)">
+  <app-message [text]="formError()" /><form #blockNg="ngForm" (ngSubmit)="submitBlock()">
+    <div class="form-grid"><div><label for="block-start">Inicio (Perú) *</label><input type="datetime-local" id="block-start" name="start" [(ngModel)]="blockForm.startsLocal" required /></div>
+      <div><label for="block-end">Fin (Perú) *</label><input type="datetime-local" id="block-end" name="end" [(ngModel)]="blockForm.endsLocal" required /></div></div>
+    <label for="block-reason">Motivo *</label><textarea id="block-reason" name="reason" [(ngModel)]="blockForm.reason" required minlength="8" maxlength="1000"></textarea>
+    <label class="calendar-check"><input type="checkbox" name="emergency" [(ngModel)]="blockForm.emergency" /> Bloqueo urgente: cancelar reservas aprobadas que coincidan</label>
+    @if(blockForm.emergency){<p class="message">Las reservas afectadas se cancelarán con el motivo indicado y conservarán su historial.</p>}
+    <button class="primary wide" type="submit" [disabled]="blockNg.invalid||busy()">Registrar bloqueo</button>
+  </form>
+</app-modal>}
+@if(blockCancel();as b){<app-modal title="Liberar horario" [busy]="busy()" (closed)="blockCancel.set(null)">
+  <app-message [text]="formError()" /><form #cancelNg="ngForm" (ngSubmit)="cancelBlock()">
+    <p>{{date(b.starts_at)}} – {{date(b.ends_at)}}</p>
+    <label for="unblock-reason">Motivo *</label><textarea id="unblock-reason" name="reason" [(ngModel)]="cancelReason" required minlength="8" maxlength="1000"></textarea>
+    <button class="primary wide" type="submit" [disabled]="cancelNg.invalid||busy()">Liberar horario</button>
+  </form>
+</app-modal>}

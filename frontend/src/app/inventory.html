@@ -1,0 +1,333 @@
+<div class="dashboard-heading">
+  <app-title
+    label="RECURSOS TECNOLÓGICOS"
+    title="Inventario de equipos"
+  />@if(canCreate()){<button
+    class="primary"
+    (click)="edit(null)"
+    [disabled]="loading()"
+  >
+    + Registrar equipo</button
+  >}
+</div>
+<app-message [text]="error()" /><app-message
+  [text]="notice()"
+  [success]="true"
+/>
+<section class="panel">
+  <form class="inventory-filters" (ngSubmit)="load(0)">
+    <div>
+      <label for="equipment-search">Buscar equipo o QR</label
+      ><input
+        id="equipment-search"
+        name="search"
+        [(ngModel)]="q"
+        placeholder="Código, nombre, serie, patrimonio o enlace QR"
+        maxlength="500"
+      />
+    </div>
+    <div>
+      <label for="lab-filter">Laboratorio</label
+      ><select id="lab-filter" name="lab" [(ngModel)]="labId">
+        <option value="">Todos los asignados</option>
+        @for(l of labs();track l.id){
+        <option [value]="l.id">{{l.name}}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label for="status-filter">Estado</label
+      ><select id="status-filter" name="status" [(ngModel)]="status">
+        <option value="">Todos</option>
+        @for(s of stateKeys;track s){
+        <option [value]="s">{{states[s]}}</option>
+        }
+      </select>
+    </div>
+    <button type="submit" [disabled]="loading()">Buscar</button>
+  </form>
+  <div class="toolbar">
+    <span class="muted">{{total()}} equipos encontrados</span>
+  </div>
+  @if(loading()){
+  <p role="status">Cargando inventario…</p>
+  }@else{
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Código / Equipo</th>
+          <th>Laboratorio / Ubicación</th>
+          <th>Categoría</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(e of items();track e.id){
+        <tr>
+          <td><strong>{{e.code}}</strong><small>{{e.name}}</small></td>
+          <td>
+            {{labName(e.labId)}}<small
+              >{{e.position||'Sin ubicación registrada'}}</small
+            >
+          </td>
+          <td>{{categories[e.category]}}</td>
+          <td>
+            <span
+              class="badge"
+              [class.green]="e.status==='OPERATIVO'"
+              [class.warning]="e.status==='MANTENIMIENTO'"
+              [class.danger]="e.status==='AVERIADO'"
+              [class.muted-badge]="e.status==='BAJA'"
+              >{{states[e.status]}}</span
+            >
+          </td>
+          <td>
+            <div class="row-actions">
+              <button (click)="open(e.id)" [disabled]="detailLoading()">
+                Ficha / QR</button
+              >@if(writable(e.labId)){<button (click)="edit(e)">Editar</button>}
+            </div>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    @if(!items().length){
+    <p class="empty">No hay equipos que coincidan con los filtros.</p>
+    }
+  </div>
+  }
+  <div class="pagination">
+    <button [disabled]="loading()||page()===0" (click)="load(page()-1)">
+      Anterior</button
+    ><span>Página {{page()+1}}</span
+    ><button
+      [disabled]="loading()||(page()+1)*25>=total()"
+      (click)="load(page()+1)"
+    >
+      Siguiente
+    </button>
+  </div>
+</section>
+@if(editor()){
+<app-modal
+  [title]="editing()?'Editar '+editing()?.code:'Registrar equipo'"
+  [busy]="busy()"
+  (closed)="editor.set(false)"
+>
+  <app-message [text]="formError()" />
+  <form #f="ngForm" (ngSubmit)="save()">
+    <div class="form-grid">
+      <div>
+        <label for="equipment-name">Nombre *</label
+        ><input
+          id="equipment-name"
+          name="name"
+          [(ngModel)]="form.name"
+          required
+          maxlength="120"
+        />
+      </div>
+      <div>
+        <label for="equipment-lab">Laboratorio *</label
+        ><select
+          id="equipment-lab"
+          name="lab"
+          [(ngModel)]="form.labId"
+          required
+          [disabled]="!!editing()&&!auth.isAdmin()"
+        >
+          @for(l of writableLabs();track l.id){
+          <option [value]="l.id">{{l.name}}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="equipment-category">Categoría *</label
+        ><select
+          id="equipment-category"
+          name="category"
+          [(ngModel)]="form.category"
+        >
+          @for(c of categoryKeys;track c){
+          <option [value]="c">{{categories[c]}}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="equipment-status">Estado *</label
+        ><select id="equipment-status" name="status" [(ngModel)]="form.status">
+          @for(s of stateKeys;track s){
+          <option
+            [value]="s"
+            [disabled]="editing()?.status==='BAJA'&&s!=='BAJA'"
+          >
+            {{states[s]}}
+          </option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="equipment-brand">Marca</label
+        ><input
+          id="equipment-brand"
+          name="brand"
+          [(ngModel)]="form.brand"
+          maxlength="80"
+        />
+      </div>
+      <div>
+        <label for="equipment-model">Modelo</label
+        ><input
+          id="equipment-model"
+          name="model"
+          [(ngModel)]="form.model"
+          maxlength="80"
+        />
+      </div>
+      <div>
+        <label for="equipment-serial">Número de serie</label
+        ><input
+          id="equipment-serial"
+          name="serial"
+          [(ngModel)]="form.serial"
+          maxlength="100"
+        />
+      </div>
+      <div>
+        <label for="equipment-patrimonial">Código patrimonial</label
+        ><input
+          id="equipment-patrimonial"
+          name="patrimonial"
+          [(ngModel)]="form.patrimonial"
+          maxlength="60"
+        />
+      </div>
+    </div>
+    <label for="equipment-position">Ubicación / Puesto</label
+    ><input
+      id="equipment-position"
+      name="position"
+      [(ngModel)]="form.position"
+      placeholder="Ej. Fila A · Puesto 03"
+      maxlength="100"
+    />
+    <label for="equipment-notes">Observaciones</label
+    ><textarea
+      id="equipment-notes"
+      name="notes"
+      [(ngModel)]="form.notes"
+      maxlength="2000"
+      rows="2"
+    ></textarea>
+    <label for="equipment-reason">Motivo del registro o cambio *</label
+    ><textarea
+      id="equipment-reason"
+      name="reason"
+      [(ngModel)]="form.reason"
+      required
+      minlength="8"
+      maxlength="500"
+      rows="2"
+    ></textarea>
+    @if(form.status==='BAJA'){
+    <p class="message">
+      La baja es definitiva. La ficha y su historial se conservarán.
+    </p>
+    }
+    <div class="form-actions">
+      <button type="button" [disabled]="busy()" (click)="editor.set(false)">
+        Cancelar</button
+      ><button type="submit" class="primary" [disabled]="busy()||f.invalid">
+        {{busy()?'Guardando…':'Guardar equipo'}}
+      </button>
+    </div>
+  </form></app-modal
+>} @if(selected();as e){<app-modal
+  [title]="e.code+' · '+e.name"
+  [busy]="busy()||detailLoading()"
+  (closed)="close()"
+  ><div class="equipment-sheet">
+    <div class="equipment-summary">
+      <div>
+        <img class="qr-image" [src]="qr()" [alt]="'QR de '+e.code" /><a
+          class="button qr-download"
+          [href]="qr()"
+          [download]="e.code+'.gif'"
+          >Descargar QR</a
+        >
+      </div>
+      <div>
+        <span class="badge cyan">{{states[e.status]}}</span>
+        <dl>
+          <dt>Laboratorio</dt>
+          <dd>{{labName(e.labId)}}</dd>
+          <dt>Ubicación / Puesto</dt>
+          <dd>{{e.position||'No registrado'}}</dd>
+          <dt>Categoría</dt>
+          <dd>{{categories[e.category]}}</dd>
+          <dt>Marca / Modelo</dt>
+          <dd>{{e.brand||'—'}} / {{e.model||'—'}}</dd>
+          <dt>Serie / Patrimonio</dt>
+          <dd>{{e.serial||'—'}} / {{e.patrimonial||'—'}}</dd>
+        </dl>
+      </div>
+    </div>
+    <p class="helper">
+      El QR abre esta ficha con los permisos de quien inicia sesión. El enlace
+      usa la dirección actual de la aplicación.
+    </p>
+    @if(e.notes){
+    <h3>Observaciones</h3>
+    <p class="equipment-notes">{{e.notes}}</p>
+    }<small
+      >Registro: {{date(e.createdAt)}} · Último cambio:
+      {{date(e.updatedAt)}}</small
+    >
+  </div>
+  <div class="section-title history-title">
+    <h2>Historial</h2>
+    <span class="muted">{{historyTotal()}} movimientos</span>
+  </div>
+  <app-message [text]="detailError()" /> @if(detailLoading()){
+  <p role="status">Cargando historial…</p>
+  }@else{@for(h of history();track h.id){
+  <article class="history-entry">
+    <strong
+      >{{h.action==='EQUIPMENT_CREATED'?'Registro de
+      equipo':'Actualización'}}</strong
+    ><small>{{date(h.at)}} · {{h.actor}}</small>
+    <p>{{h.reason}}</p>
+    <small class="history-diff">{{changes(h)}}</small>
+  </article>
+  }} @if(historyTotal()>25){
+  <div class="pagination">
+    <button
+      [disabled]="historyPage()===0||detailLoading()"
+      (click)="loadHistory(historyPage()-1)"
+    >
+      Anterior</button
+    ><span>{{historyPage()+1}}</span
+    ><button
+      [disabled]="(historyPage()+1)*25>=historyTotal()||detailLoading()"
+      (click)="loadHistory(historyPage()+1)"
+    >
+      Siguiente
+    </button>
+  </div>
+  }
+  <div class="form-actions">
+    <button [disabled]="detailLoading()||busy()" (click)="close()">
+      Cerrar</button
+    ><a class="button" [routerLink]="['/incidencias']" [queryParams]="{equipo:e.id}">Reportar incidencia</a>
+    @if(writable(e.labId)){<button
+      class="primary"
+      [disabled]="detailLoading()||busy()"
+      (click)="edit(e)"
+    >
+      Editar ficha</button
+    >}
+  </div> </app-modal
+>}

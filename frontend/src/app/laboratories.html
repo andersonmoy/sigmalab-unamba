@@ -1,0 +1,117 @@
+<div class="dashboard-heading">
+  <app-title
+    label="ESPACIOS DE TRABAJO"
+    title="Laboratorios"
+  />@if(auth.isAdmin()){<button class="primary" (click)="edit(null)">
+    + Nuevo laboratorio</button
+  >}
+</div>
+<app-message [text]="error()" /><app-message
+  [text]="notice()"
+  [success]="true"
+/>
+<section class="panel">
+  @if(loading()){
+  <p role="status">Cargando laboratorios…</p>
+  }@else{
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Laboratorio</th>
+          <th>Ubicación</th>
+          <th>Capacidad</th>
+          <th>Estado</th>
+          @if(auth.isAdmin()){
+          <th>Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for(l of labs();track l.id){
+        <tr>
+          <td>{{l.code}}</td>
+          <td>{{l.name}}</td>
+          <td>{{l.location||'No registrada'}}</td>
+          <td>{{l.capacity||'No definida'}}</td>
+          <td>
+            <span
+              class="badge"
+              [class.green]="l.active"
+              [class.muted-badge]="!l.active"
+              >{{l.active?'Activo':'Inactivo'}}</span
+            >
+          </td>
+          @if(auth.isAdmin()){
+          <td><button (click)="edit(l)">Editar</button></td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+    @if(!labs().length){
+    <p class="empty">No tienes laboratorios asignados.</p>
+    }
+  </div>
+  }
+</section>
+@if(editor()){<app-modal
+  [title]="editing()?'Editar laboratorio':'Nuevo laboratorio'"
+  [busy]="busy()"
+  (closed)="editor.set(false)"
+  ><app-message [text]="formError()" />
+  <form #f="ngForm" (ngSubmit)="save()">
+    <label for="lab-code">Código *</label
+    ><input
+      id="lab-code"
+      name="code"
+      [(ngModel)]="form.code"
+      required
+      pattern="[A-Za-z0-9_-]{2,30}"
+      maxlength="30"
+    /><label for="lab-name">Nombre *</label
+    ><input
+      id="lab-name"
+      name="name"
+      [(ngModel)]="form.name"
+      required
+      maxlength="120"
+    /><label for="lab-location">Ubicación</label
+    ><input
+      id="lab-location"
+      name="location"
+      [(ngModel)]="form.location"
+      maxlength="160"
+    /><label for="lab-capacity">Capacidad de personas</label
+    ><input
+      id="lab-capacity"
+      name="capacity"
+      [(ngModel)]="form.capacity"
+      type="number"
+      required
+      min="0"
+      max="1000"
+      step="1"
+    /><small>0 indica capacidad no definida.</small
+    ><label class="check"
+      ><input
+        type="checkbox"
+        name="active"
+        [(ngModel)]="form.active"
+      />Laboratorio activo</label
+    >@if(!form.active){
+    <p class="helper">
+      Solo se puede desactivar cuando no tenga equipos en servicio. Se conserva
+      su historial.
+    </p>
+    }
+    <div class="form-actions">
+      <button type="button" [disabled]="busy()" (click)="editor.set(false)">
+        Cancelar</button
+      ><button class="primary" [disabled]="busy()||f.invalid">
+        {{busy()?'Guardando…':'Guardar laboratorio'}}
+      </button>
+    </div>
+  </form></app-modal
+>}

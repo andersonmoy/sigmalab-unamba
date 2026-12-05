@@ -1,0 +1,96 @@
+<app-modal
+  [title]="account?'Editar usuario':'Crear usuario'"
+  [busy]="busy()"
+  (closed)="closed.emit()"
+>
+  <form #f="ngForm" (ngSubmit)="submit()">
+    <app-message [text]="error()" /><label for="edit-name"
+      >Nombre completo</label
+    ><input
+      id="edit-name"
+      name="name"
+      [(ngModel)]="name"
+      required
+      maxlength="120"
+    />
+    @if(!account){<label for="edit-user">Nombre de usuario</label
+    ><input
+      id="edit-user"
+      name="username"
+      [(ngModel)]="username"
+      required
+      pattern="[a-z0-9._-]{3,50}"
+      maxlength="50"
+      autocomplete="off"
+    /><small class="helper"
+      >De 3 a 50 caracteres: minúsculas, números, punto, guion o guion
+      bajo.</small
+    ><label for="edit-password">Clave inicial</label
+    ><input
+      id="edit-password"
+      name="password"
+      [(ngModel)]="password"
+      type="password"
+      required
+      minlength="12"
+      maxlength="72"
+      autocomplete="new-password"
+    /><small class="helper"
+      >Mínimo 12 caracteres. La persona deberá cambiarla al ingresar.</small
+    >} @if(account){<label class="check"
+      ><input name="active" type="checkbox" [(ngModel)]="active" />Cuenta
+      activa</label
+    >}
+    <h3 class="form-section">Roles y laboratorios</h3>
+    @for(g of grants;track $index;let i=$index){
+    <div class="grant-edit">
+      <label
+        >Rol<select
+          [name]="'role-'+i"
+          [(ngModel)]="g.role"
+          (ngModelChange)="roleChanged(g)"
+        >
+          @for(r of roles;track r){
+          <option [value]="r">{{labels[r]}}</option>
+          }
+        </select></label
+      ><label
+        >Ámbito<select
+          [name]="'scope-'+i"
+          [disabled]="g.role==='ADMIN'"
+          [(ngModel)]="g.labId"
+        >
+          @if(g.role==='ADMIN'){
+          <option [ngValue]="null">Global</option>
+          }@else{@for(l of labs;track l.id){
+          <option [value]="l.id">{{l.name}}</option>
+          }}
+        </select></label
+      ><button
+        type="button"
+        [attr.aria-label]="'Quitar rol '+(i+1)"
+        [disabled]="grants.length===1"
+        (click)="removeGrant(i)"
+      >
+        ×
+      </button>
+    </div>
+    }
+    <button type="button" class="text-button" (click)="addGrant()">
+      Añadir otro rol
+    </button>
+    @if(account){
+    <p class="helper">
+      Guardar revoca las sesiones de esta cuenta. No se puede quitar el último
+      administrador activo.
+    </p>
+    }
+    <div class="form-actions">
+      <button type="button" [disabled]="busy()" (click)="closed.emit()">
+        Cancelar</button
+      ><button class="primary" [disabled]="busy()||f.invalid">
+        {{busy()?'Guardando…':'Guardar usuario'}}
+      </button>
+    </div>
+  </form></app-modal
+>

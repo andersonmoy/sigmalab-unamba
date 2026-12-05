@@ -1,0 +1,21 @@
+ALTER TABLE lab ADD COLUMN location VARCHAR(160) NOT NULL DEFAULT '';
+ALTER TABLE lab ADD COLUMN capacity INTEGER NOT NULL DEFAULT 0 CHECK(capacity BETWEEN 0 AND 1000);
+ALTER TABLE lab ADD COLUMN version INTEGER NOT NULL DEFAULT 0;
+CREATE SEQUENCE equipment_code_seq;
+CREATE TABLE equipment (
+ id UUID PRIMARY KEY, code VARCHAR(30) NOT NULL UNIQUE, lab_id UUID NOT NULL REFERENCES lab(id),
+ name VARCHAR(120) NOT NULL, category VARCHAR(30) NOT NULL CHECK(category IN ('COMPUTADORA','MONITOR','PROYECTOR','IMPRESORA','RED','PERIFERICO','OTRO')),
+ brand VARCHAR(80) NOT NULL DEFAULT '', model VARCHAR(80) NOT NULL DEFAULT '', serial VARCHAR(100) NOT NULL DEFAULT '',
+ patrimonial VARCHAR(60) NOT NULL DEFAULT '', position VARCHAR(100) NOT NULL DEFAULT '', notes VARCHAR(2000) NOT NULL DEFAULT '',
+ status VARCHAR(25) NOT NULL CHECK(status IN ('OPERATIVO','AVERIADO','MANTENIMIENTO','BAJA')),
+ version INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX equipment_patrimonial_unique ON equipment(lower(patrimonial)) WHERE patrimonial <> '';
+CREATE INDEX equipment_lab_status ON equipment(lab_id,status);
+CREATE TABLE equipment_history (
+ id BIGSERIAL PRIMARY KEY, equipment_id UUID NOT NULL REFERENCES equipment(id), actor VARCHAR(50) NOT NULL,
+ action VARCHAR(40) NOT NULL, reason VARCHAR(500) NOT NULL, before_data JSONB, after_data JSONB NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX equipment_history_item ON equipment_history(equipment_id,id DESC);
+CREATE TRIGGER equipment_history_immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON equipment_history
+FOR EACH STATEMENT EXECUTE FUNCTION forbid_audit_mutation();

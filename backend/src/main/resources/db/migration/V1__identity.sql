@@ -1,0 +1,32 @@
+CREATE TABLE app_lock (id INTEGER PRIMARY KEY);
+INSERT INTO app_lock VALUES (1);
+CREATE TABLE lab (
+ id UUID PRIMARY KEY, code VARCHAR(30) UNIQUE NOT NULL, name VARCHAR(120) NOT NULL,
+ active BOOLEAN NOT NULL DEFAULT TRUE
+);
+CREATE TABLE app_user (
+ id UUID PRIMARY KEY, username VARCHAR(50) UNIQUE NOT NULL,
+ display_name VARCHAR(120) NOT NULL, password_hash VARCHAR(100) NOT NULL,
+ active BOOLEAN NOT NULL DEFAULT TRUE, must_change BOOLEAN NOT NULL DEFAULT TRUE,
+ version INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE role_grant (
+ user_id UUID NOT NULL REFERENCES app_user(id), role VARCHAR(20) NOT NULL,
+ lab_id UUID REFERENCES lab(id),
+ CHECK (role IN ('ADMIN','ENCARGADO','TECNICO','DOCENTE','ESTUDIANTE')),
+ CHECK ((role = 'ADMIN' AND lab_id IS NULL) OR (role <> 'ADMIN' AND lab_id IS NOT NULL))
+);
+CREATE UNIQUE INDEX role_grant_unique ON role_grant(user_id,role,COALESCE(lab_id::text,'GLOBAL'));
+CREATE TABLE reset_token (
+ id UUID PRIMARY KEY, user_id UUID NOT NULL REFERENCES app_user(id), token_hash VARCHAR(64) UNIQUE NOT NULL,
+ expires_at TIMESTAMPTZ NOT NULL, used_at TIMESTAMPTZ
+);
+CREATE TABLE audit_event (
+ id BIGSERIAL PRIMARY KEY, actor VARCHAR(50) NOT NULL, action VARCHAR(60) NOT NULL,
+ target VARCHAR(100) NOT NULL, detail VARCHAR(500) NOT NULL DEFAULT '', at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX audit_event_time ON audit_event(at DESC);
+CREATE FUNCTION forbid_audit_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN RAISE EXCEPTION 'Audit events are append-only'; END; $$;
+CREATE TRIGGER audit_immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON audit_event
+FOR EACH STATEMENT EXECUTE FUNCTION forbid_audit_mutation();

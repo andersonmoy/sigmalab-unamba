@@ -1,0 +1,59 @@
+<div class="dashboard-heading"><app-title label="GESTIÓN TÉCNICA" title="Mantenimiento" />
+  @if(canCreate()){<div class="heading-actions"><a class="button" routerLink="/planes">Planes preventivos</a><button class="primary" (click)="newOrder()">+ Nueva orden</button></div>}</div>
+<app-message [text]="error()" /><app-message [text]="notice()" [success]="true" />
+<section class="panel">
+  <form class="inventory-filters" (ngSubmit)="load(0)">
+    <div><label for="order-lab">Laboratorio</label><select id="order-lab" name="lab" [(ngModel)]="labId"><option value="">Todos los asignados</option>@for(l of labs();track l.id){<option [value]="l.id">{{l.name}}</option>}</select></div>
+    <div><label for="order-status">Estado</label><select id="order-status" name="status" [(ngModel)]="status"><option value="">Todos</option>@for(s of stateKeys;track s){<option [value]="s">{{states[s]}}</option>}</select></div>
+    <button type="submit" [disabled]="loading()">Filtrar</button>
+  </form><p class="muted">{{total()}} órdenes</p>
+  @if(loading()){<p role="status">Cargando órdenes…</p>}@else{
+  <div class="table-wrap"><table><thead><tr><th>Orden</th><th>Equipo</th><th>Tipo</th><th>Programación</th><th>Estado</th><th>Costo (S/)</th><th></th></tr></thead><tbody>
+    @for(o of items();track o.id){<tr><td><strong>{{o.code}}</strong><small>{{labName(o.lab_id)}}</small></td>
+      <td>{{o.equipment_code}}<small>{{o.equipment_name}}</small></td><td>{{o.kind==='PREVENTIVA'?'Preventiva':'Correctiva'}}</td><td>{{o.scheduled_for}}</td>
+      <td><span class="badge" [class.green]="o.status==='VERIFICADA'" [class.warning]="o.status==='EN_EJECUCION'">{{states[o.status]}}</span></td>
+      <td>{{o.total_cost||0}}</td><td><button (click)="open(o.id)">Ver ficha</button></td></tr>}
+  </tbody></table>@if(!items().length){<p class="empty">No hay órdenes para estos filtros.</p>}</div>}
+  <div class="pagination"><button [disabled]="loading()||page()===0" (click)="load(page()-1)">Anterior</button><span>Página {{page()+1}}</span><button [disabled]="loading()||(page()+1)*25>=total()" (click)="load(page()+1)">Siguiente</button></div>
+</section>
+@if(editor()){
+<app-modal title="Nueva orden de mantenimiento" [busy]="busy()" (closed)="editor.set(false)">
+  <app-message [text]="formError()" /><form #createForm="ngForm" (ngSubmit)="create()">
+    <label for="find-order-equipment">Buscar equipo</label><div class="service-search"><input id="find-order-equipment" name="q" [(ngModel)]="equipmentQuery" maxlength="120" /><button type="button" (click)="searchEquipment()">Buscar</button></div>
+    <label for="order-equipment">Equipo *</label><select id="order-equipment" name="equipment" [(ngModel)]="orderForm.equipmentId" (ngModelChange)="loadTechnicians()" required>
+      <option value="">Seleccione un equipo</option>@for(e of equipment();track e.id){<option [value]="e.id">{{e.code}} · {{e.name}}</option>}</select>
+    <div class="form-grid"><div><label for="order-kind">Tipo *</label><select id="order-kind" name="kind" [(ngModel)]="orderForm.kind"><option value="PREVENTIVA">Preventiva</option><option value="CORRECTIVA">Correctiva</option></select></div>
+      <div><label for="order-date">Fecha programada *</label><input id="order-date" type="date" name="date" [(ngModel)]="orderForm.scheduledFor" required /></div></div>
+    @if(orderForm.kind==='CORRECTIVA'){<label for="order-incident">ID de incidencia (opcional)</label><input id="order-incident" name="incident" [(ngModel)]="orderForm.incidentId" placeholder="UUID de la incidencia" />}
+    <label for="order-tech">Técnico *</label><select id="order-tech" name="tech" [(ngModel)]="orderForm.assignedId" required><option value="">Seleccione técnico</option>@for(t of technicians();track t.id){<option [value]="t.id">{{t.display_name}}</option>}</select>
+    <label for="order-checklist">Checklist / actividades previstas</label><textarea id="order-checklist" name="checklist" [(ngModel)]="orderForm.checklist" maxlength="2000" rows="3"></textarea>
+    <label for="order-reason">Motivo *</label><textarea id="order-reason" name="reason" [(ngModel)]="orderForm.reason" required minlength="8" maxlength="2000"></textarea>
+    <button class="primary wide" type="submit" [disabled]="createForm.invalid||busy()">Crear orden</button>
+  </form>
+</app-modal>}
+@if(selected();as o){
+<app-modal [title]="o.code+' · '+(o.kind==='PREVENTIVA'?'Preventiva':'Correctiva')" [busy]="busy()" (closed)="selected.set(null)">
+  <app-message [text]="formError()" />
+  <div class="service-summary"><span class="badge cyan">{{states[o.status]}}</span><span>{{labName(o.lab_id)}}</span><span>Programada: {{o.scheduled_for}}</span></div>
+  @if(o.incident_id){<p>Incidencia vinculada: {{o.incident_id}}</p>}
+  @if(o.checklist){<h3>Checklist</h3><p class="equipment-notes">{{o.checklist}}</p>}
+  @if(o.work_done){<h3>Actividades</h3><p class="equipment-notes">{{o.work_done}}</p>}
+  @if(o.result){<h3>Resultado</h3><p class="equipment-notes">{{o.result}}</p>}
+  @if(options(o).length){<form #change="ngForm" (ngSubmit)="transition()" class="service-actions">
+    <h3>Actualizar orden</h3><label for="order-next">Nueva etapa *</label><select id="order-next" name="next" [(ngModel)]="changeForm.status" required><option value="">Seleccione la etapa</option>@for(s of options(o);track s){<option [value]="s">{{states[s]}}</option>}</select>
+    @if(changeForm.status==='FINALIZADA'){<label for="order-work">Actividades realizadas *</label><textarea id="order-work" name="work" [(ngModel)]="changeForm.workDone" required minlength="8" maxlength="2000"></textarea>
+      <label for="order-result">Resultado *</label><textarea id="order-result" name="result" [(ngModel)]="changeForm.result" required minlength="8" maxlength="2000"></textarea>}
+    <label for="order-note">Observación / motivo *</label><textarea id="order-note" name="note" [(ngModel)]="changeForm.note" required minlength="8" maxlength="2000"></textarea>
+    <button type="submit" class="primary wide" [disabled]="change.invalid||busy()">Guardar cambio</button>
+  </form>}
+  <h3 class="history-title">Costos registrados · S/ {{totalCost().toFixed(2)}}</h3>
+  @for(c of costs();track c.id){<div class="history-entry"><strong>{{c.concept}} · S/ {{c.total}}</strong><small>{{c.kind}} · {{c.quantity}} × S/ {{c.unit_price}} · {{c.actor}} · {{date(c.at)}}</small></div>}
+  @if(o.status!=='VERIFICADA'&&o.status!=='CANCELADA'&&(canCoordinate(o.lab_id)||canWork(o))){
+    <form #cost="ngForm" (ngSubmit)="addCost()" class="service-actions">
+      <h3>Registrar costo</h3><div class="form-grid"><div><label for="cost-kind">Tipo</label><select id="cost-kind" name="kind" [(ngModel)]="costForm.kind"><option value="REPUESTO">Repuesto</option><option value="MANO_OBRA">Mano de obra</option><option value="OTRO">Otro</option></select></div><div><label for="cost-concept">Concepto *</label><input id="cost-concept" name="concept" [(ngModel)]="costForm.concept" required maxlength="160" /></div>
+      <div><label for="cost-quantity">Cantidad *</label><input id="cost-quantity" type="number" name="quantity" [(ngModel)]="costForm.quantity" min="0.01" step="0.01" required /></div><div><label for="cost-price">Precio unitario (S/) *</label><input id="cost-price" type="number" name="price" [(ngModel)]="costForm.unitPrice" min="0" step="0.01" required /></div></div>
+      <button type="submit" [disabled]="cost.invalid||busy()">Agregar costo</button>
+    </form>}
+  <h3 class="history-title">Historial</h3>
+  @for(ev of events();track ev.id){<div class="history-entry"><strong>{{ev.actor}} · {{states[ev.new_status]}}</strong><small>{{date(ev.at)}}</small><p class="equipment-notes">{{ev.note}}</p></div>}
+</app-modal>}

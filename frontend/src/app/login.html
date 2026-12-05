@@ -1,0 +1,97 @@
+<div class="login-screen">
+  <div class="login-top">
+    <div class="brand">
+      <app-icon kind="chip" /><strong>SIGMALAB<span>UNAMBA</span></strong>
+    </div>
+    <span class="login-top-note">GESTIÓN DE LABORATORIOS DE CÓMPUTO</span>
+  </div>
+  <main class="login-layout">
+    <section class="panel login-card">
+      <div class="login-icon"><app-icon kind="shield" /></div>
+      <span class="eyebrow">ACCESO PERSONAL</span>
+      <h2>{{recover()?'Recupera tu acceso':'Iniciar sesión'}}</h2>
+      <p class="muted">
+        {{recover()?'Solicita un código al administrador. Es válido durante 30
+        minutos y solo puede usarse una vez.':'Accede con tu cuenta institucional.'}}
+      </p>
+      <app-message
+        [text]="auth.notice()||success()"
+        [success]="true"
+      /><app-message [text]="error()" />
+      <form #f="ngForm" (ngSubmit)="submit()">
+        @if(recover()){
+        <label for="code">Código de recuperación</label
+        ><input
+          id="code"
+          name="code"
+          [(ngModel)]="code"
+          required
+          autocomplete="off"
+          maxlength="200"
+        />
+        <label for="new-password">Nueva clave</label
+        ><input
+          id="new-password"
+          name="newPassword"
+          [(ngModel)]="newPassword"
+          type="password"
+          required
+          minlength="12"
+          maxlength="72"
+          autocomplete="new-password"
+        />
+        <label for="repeat-password">Repite la nueva clave</label
+        ><input
+          id="repeat-password"
+          name="confirm"
+          [(ngModel)]="confirm"
+          type="password"
+          required
+          minlength="12"
+          maxlength="72"
+          autocomplete="new-password"
+        />
+        }@else{
+        <label for="username">Usuario</label
+        ><input
+          id="username"
+          name="username"
+          [(ngModel)]="username"
+          placeholder="Tu nombre de usuario"
+          autocomplete="username"
+          required
+          maxlength="50"
+        />
+        <label for="password">Clave</label
+        ><input
+          id="password"
+          name="password"
+          [(ngModel)]="password"
+          type="password"
+          placeholder="Tu clave personal"
+          autocomplete="current-password"
+          required
+          maxlength="72"
+        />
+        }
+        <button class="primary wide" [disabled]="busy()||f.invalid">
+          {{busy()?'Procesando…':recover()?'Restablecer clave':'Iniciar
+          sesión'}}
+        </button>
+      </form>
+      <button class="text-button wide" [disabled]="busy()" (click)="toggle()">
+        {{recover()?'Volver al inicio de sesión':'Necesito recuperar mi
+        acceso'}}
+      </button>
+      <div class="login-foot">
+        <app-icon kind="shield" /><span
+          >Acceso personal · Roles y permisos</span
+        >
+      </div>
+    </section>
+    <aside class="panel login-aside"><div class="lab-illustration" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><app-icon kind="chip" /></div><span class="eyebrow">SIGMALAB UNAMBA</span><h2>Gestión de<br />laboratorios</h2><p>Ingeniería Informática<br />y Sistemas</p><div class="aside-rule"></div><small>Universidad Nacional Micaela Bastidas de Apurímac</small></aside>
+  </main>
+  <div class="login-bottom">
+    SIGMALAB UNAMBA <span>Gestión y mantenimiento de laboratorios</span>
+  </div>
+</div>

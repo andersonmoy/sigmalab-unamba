@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIGMALAB UNAMBA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--c:#3fd8ee;--c2:#1b8fa3;--bg:#07090d;--p1:#2c2f35;--p2:#191b20;--t:#e6eef2;--m:#8b98a1;--ok:#4be3a0;--wa:#ffc857;--er:#ff6b6b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% 20%,#10202a,var(--bg) 70%);color:var(--t);font:14px/1.45 "Segoe UI",system-ui,Arial,sans-serif;overflow-x:hidden}
+.sh{position:fixed;background:linear-gradient(135deg,#444850,#17191d);border:1px solid rgba(63,216,238,.25);box-shadow:0 0 30px rgba(63,216,238,.12);z-index:0;animation:fl 14s ease-in-out infinite;opacity:.8}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-34px) rotate(14deg)}}
+body:after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px);pointer-events:none;z-index:9}
+.sc{position:fixed;left:0;right:0;height:120px;background:linear-gradient(transparent,rgba(63,216,238,.07),transparent);animation:sc 7s linear infinite;pointer-events:none;z-index:1}
+@keyframes sc{from{top:-120px}to{top:100%}}
+.pn{position:relative;z-index:2;background:linear-gradient(150deg,var(--p1),var(--p2));border:1px solid rgba(63,216,238,.28);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);padding:16px;animation:in .5s both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1,h2,h3{margin:0;letter-spacing:.06em;text-transform:uppercase}
+.gl{color:var(--c);text-shadow:0 0 14px rgba(63,216,238,.7)}
+#login{position:relative;z-index:2;min-height:100vh;display:grid;place-items:center;padding:20px;perspective:900px}
+#card{display:grid;grid-template-columns:minmax(260px,380px) 220px;gap:14px;transition:transform .15s}
+@media(max-width:720px){#card{grid-template-columns:1fr}}
+.tag{font-size:10px;color:var(--m);letter-spacing:.12em;text-transform:uppercase}
+label{display:block;margin:12px 0 4px;font-size:11px;color:var(--c);letter-spacing:.15em}
+input,select,textarea{width:100%;background:#0e1115;border:1px solid rgba(63,216,238,.4);color:var(--t);padding:10px;border-radius:10px;font:inherit;outline:0}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 14px rgba(63,216,238,.5)}
+button{cursor:pointer;font:inherit;color:var(--t);background:linear-gradient(135deg,#31353c,#1d2025);border:1px solid rgba(63,216,238,.45);padding:8px 14px;border-radius:8px;transition:.2s;letter-spacing:.05em}
+button:hover{box-shadow:0 0 16px rgba(63,216,238,.55);color:var(--c);transform:translateY(-1px)}
+.go{width:100%;margin-top:16px;padding:13px;font-weight:700;color:var(--c);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);border-radius:0;animation:pu 2.4s infinite}
+@keyframes pu{50%{box-shadow:0 0 26px rgba(63,216,238,.8)}}
+.alt{display:block;width:100%;margin-bottom:10px;text-align:left}
+.chips button{font-size:11px;padding:4px 8px;margin:2px}
+#app{position:relative;z-index:2;display:none;max-width:1200px;margin:0 auto;padding:14px}
+header.pn{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+nav button.on{color:#06161a;background:var(--c);box-shadow:0 0 18px var(--c)}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.k b{display:block;font-size:30px;color:var(--c);text-shadow:0 0 12px rgba(63,216,238,.6)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap}th{color:var(--c);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.b{padding:2px 9px;border-radius:99px;font-size:11px;border:1px solid}
+.Operativo,.Cerrada,.Hecho{color:var(--ok)}.Reparación,.Proceso,.Asignada{color:var(--wa)}.Baja,.Abierta{color:var(--er)}.Programado{color:var(--c)}
+.bar{height:10px;background:#0e1115;border-radius:6px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c2),var(--c));box-shadow:0 0 10px var(--c);transition:width 1s}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:none;place-items:center;padding:16px;backdrop-filter:blur(4px)}
+#modal .pn{max-width:480px;width:100%;max-height:90vh;overflow:auto}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:30;background:#0e1115;border:1px solid var(--c);padding:10px 18px;border-radius:10px;display:none;box-shadow:0 0 20px var(--c)}
+.tl{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin:8px 0}.tl div{height:28px;background:#0e1115;border-radius:4px;font-size:9px;text-align:center;padding-top:7px;color:var(--m)}.tl .x{background:rgba(255,107,107,.35);color:#fff;box-shadow:0 0 8px var(--er)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.row>*{flex:1;min-width:120px}
+</style></head><body>
+<div class="sc"></div>
+<section id="login"><div id="card">
+ <div class="pn"><div class="tag">Secure / Concrete // Session Login</div>
+  <h1 class="gl" style="font-size:30px;margin:8px 0 2px">SIGMALAB</h1><div class="tag">UNAMBA · Gestión de laboratorios de cómputo</div>
+  <label>USUARIO</label><input id="u" placeholder="admin" autocomplete="off">
+  <label>CLAVE</label><input id="pw" type="password" placeholder="••••••">
+  <div id="err" style="color:var(--er);min-height:18px;margin-top:6px"></div>
+  <button class="go" onclick="login()">AUTENTICAR</button>
+  <div class="chips tag" style="margin-top:12px">Cuentas demo:<br><button onclick="fill('admin')">admin</button><button onclick="fill('tecnico')">tecnico</button><button onclick="fill('docente')">docente</button><button onclick="fill('estudiante')">estudiante</button></div></div>
+ <div class="pn"><div class="tag" style="margin-bottom:12px">Acceso alterno</div>
+  <button class="alt" onclick="quick('tecnico')">◉ Escaneo biométrico</button><button class="alt" onclick="quick('estudiante')">▦ Escanear sesión QR</button><button class="alt" onclick="quick('admin')">⚿ Llave de hardware</button>
+  <div class="tag" style="margin-top:20px;color:var(--ok)">● Enlace seguro activo<br>Roles · Permisos · Auditoría</div></div>
+</div></section>
+<div id="app"><header class="pn"><div><h2 class="gl">SIGMALAB UNAMBA</h2><div class="tag" id="who"></div></div><div><button onclick="scan()">▦ Escanear QR</button> <button onclick="logout()">Salir</button></div></header>
+<nav id="nav"></nav><main id="main"></main></div>
+<div id="modal"></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),now=()=>new Date().toISOString().slice(0,16).replace("T"," ");
+const USERS={admin:["admin123","Administrador","admin"],tecnico:["tec123","Téc. Quispe","tecnico"],docente:["doc123","Docente Lima","docente"],estudiante:["est123","Estudiante Cruz","estudiante"]};
+const PERM={admin:"eq+,asig,mant,aud,res,inc,close",tecnico:"eq+,asig,mant,res,inc,close",docente:"res,inc",estudiante:"inc"};
+const TECS=["Téc. Quispe","Téc. Ccori"];
+let U=null,V="dash",day="2026-12-07",DB;
+const seed=()=>({
+eq:[["EQ-001","PC Docente","Computadora","Operativo","Fila A"],["EQ-002","PC Alumno 01","Computadora","Operativo","Fila A"],["EQ-003","PC Alumno 02","Computadora","En reparación","Fila A"],["EQ-004","PC Alumno 03","Computadora","Operativo","Fila B"],["EQ-005","Proyector Epson","Proyector","Operativo","Pizarra"],["EQ-006","Impresora HP","Impresora","Baja","Almacén"],["EQ-007","Switch 24p","Red","Operativo","Rack"],["EQ-008","PC Alumno 04","Computadora","Operativo","Fila B"]].map(a=>({id:a[0],n:a[1],t:a[2],s:a[3],u:a[4]})),
+inc:[{id:1,eq:"EQ-003",d:"No enciende, huele a quemado",p:"Estudiante Cruz",s:"Proceso",tec:"Téc. Quispe",dg:"",f:"2026-12-01 09:10",hrs:0},{id:2,eq:"EQ-005",d:"Imagen con líneas",p:"Docente Lima",s:"Cerrada",tec:"Téc. Ccori",dg:"Cable HDMI defectuoso",f:"2026-11-28 15:00",hrs:5},{id:3,eq:"EQ-004",d:"Teclado sin respuesta",p:"Estudiante Cruz",s:"Cerrada",tec:"Téc. Quispe",dg:"Teclado reemplazado",f:"2026-11-25 10:30",hrs:3}],
+man:[{id:1,eq:"EQ-007",t:"Preventivo",f:"2026-12-10",s:"Programado",nt:"Limpieza y firmware"},{id:2,eq:"EQ-001",t:"Preventivo",f:"2026-11-20",s:"Hecho",nt:"Limpieza interna"},{id:3,eq:"EQ-002",t:"Preventivo",f:"2026-11-22",s:"Hecho",nt:"Pasta térmica"},{id:4,eq:"EQ-005",t:"Correctivo",f:"2026-11-28",s:"Hecho",nt:"Cambio de cable"}],
+res:[{id:1,d:"2026-12-07",a:8,b:10,p:"Docente Lima",m:"Programación I"},{id:2,d:"2026-12-07",a:14,b:16,p:"Docente Lima",m:"Redes"}],aud:[],blocked:0});
+try{DB=JSON.parse(localStorage.getItem("sigmalab"))}catch(e){}if(!DB)DB=seed();
+const save=()=>{try{localStorage.setItem("sigmalab",JSON.stringify(DB))}catch(e){}};
+const can=p=>PERM[U.r].split(",").includes(p),log=a=>{DB.aud.unshift({t:now(),u:U?U.n:"-",a});save()},id=a=>a.reduce((m,x)=>Math.max(m,x.id),0)+1;
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2600)};
+const modal=h=>{const m=$("#modal");m.innerHTML='<div class="pn">'+h+'</div>';m.style.display="grid"},cls=()=>$("#modal").style.display="none";
+$("#modal").onclick=e=>{if(e.target.id=="modal")cls()};
+// shards
+for(let i=0;i<11;i++){const s=document.createElement("div");s.className="sh";const w=60+Math.random()*120;s.style.cssText=`width:${w}px;height:${w}px;left:${Math.random()*95}%;top:${Math.random()*90}%;animation-delay:-${Math.random()*12}s;animation-duration:${10+Math.random()*10}s;clip-path:polygon(${[0,1,2,3,4].map(()=>Math.round(Math.random()*100)+"% "+Math.round(Math.random()*100)+"%").join(",")})`;document.body.prepend(s)}
+document.onmousemove=e=>{const c=$("#card");if(c)c.style.transform=`rotateY(${(e.clientX/innerWidth-.5)*10}deg) rotateX(${(.5-e.clientY/innerHeight)*8}deg)`};
+// auth
+function fill(r){$("#u").value=r;$("#pw").value=USERS[r][0]}
+function login(){const u=$("#u").value.trim(),x=USERS[u];if(!x||x[0]!=$("#pw").value){$("#err").textContent="Credenciales inválidas · acceso registrado";return}enter(u)}
+function quick(r){enter(r)}
+function enter(r){U={r,n:USERS[r][1]};log("Inicio de sesión ("+r+")");$("#login").style.display="none";$("#app").style.display="block";$("#who").textContent=U.n+" · rol: "+r;V="dash";render()}
+function logout(){log("Cierre de sesión");U=null;$("#app").style.display="none";$("#login").style.display="grid";$("#pw").value=""}
+// views
+const bdg=s=>`<span class="b ${s.split(" ").pop()}">${s}</span>`;
+function render(){const N=[["dash","Panel"],["eq","Equipos"],["inc","Incidencias"],["man","Mantenimiento","mant"],["res","Reservas"],["aud","Auditoría","aud"]].filter(x=>!x[2]||can(x[2]));
+$("#nav").innerHTML=N.map(x=>`<button class="${V==x[0]?"on":""}" onclick="V='${x[0]}';render()">${x[1]}</button>`).join("");
+$("#main").innerHTML=({dash,eq,inc,man,res,aud})[V]();}
+function bars(o){const m=Math.max(1,...Object.values(o));return Object.entries(o).map(([k,v])=>`<div>${k} <b>${v}</b></div><div class="bar"><i style="width:${v/m*100}%"></i></div>`).join("")}
+function dash(){const e=DB.eq,op=e.filter(x=>x.s=="Operativo").length,cl=DB.inc.filter(x=>x.s=="Cerrada"),hr=cl.length?(cl.reduce((a,x)=>a+x.hrs,0)/cl.length).toFixed(1):"0",mh=DB.man.filter(x=>x.s=="Hecho").length,cd=cl.filter(x=>x.dg).length;
+const cnt=(a,f)=>a.reduce((o,x)=>(o[x[f]]=(o[x[f]]||0)+1,o),{});
+return `<div class="g"><div class="pn k"><span class="tag">Disponibilidad</span><b>${Math.round(op/e.length*100)}%</b></div><div class="pn k"><span class="tag">Incidencias abiertas</span><b>${DB.inc.filter(x=>x.s!="Cerrada").length}</b></div><div class="pn k"><span class="tag">Tiempo prom. atención</span><b>${hr} h</b></div><div class="pn k"><span class="tag">Mant. cumplido</span><b>${Math.round(mh/DB.man.length*100)}%</b></div><div class="pn k"><span class="tag">Cerradas con diagnóstico</span><b>${cl.length?Math.round(cd/cl.length*100):0}%</b></div><div class="pn k"><span class="tag">Reservas superpuestas evitadas</span><b>${DB.blocked}</b></div></div>
+<div class="g" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="pn"><h3>Equipos por estado</h3><br>${bars(cnt(e,"s"))}</div><div class="pn"><h3>Incidencias por estado</h3><br>${bars(cnt(DB.inc,"s"))}</div></div>`}
+function qr(t){const q=qrcode(0,"M");q.addData(t);q.make();return q.createSvgTag(5,0)}
+function eq(){return `<div class="pn"><div class="row"><h3 style="flex:2">Inventario · Lab Cómputo 1</h3><input id="fq" placeholder="Buscar..." oninput="ftab()">${can("eq+")?'<button onclick="newEq()">+ Equipo</button>':""}</div><div class="tw"><table><thead><tr><th>Código</th><th>Equipo</th><th>Tipo</th><th>Estado</th><th>Ubicación</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>`+(setTimeout(ftab),"")}
+function ftab(){const q=($("#fq")||{value:""}).value.toLowerCase();$("#tb").innerHTML=DB.eq.filter(x=>(x.id+x.n+x.t+x.s).toLowerCase().includes(q)).map(x=>`<tr><td>${x.id}</td><td>${x.n}</td><td>${x.t}</td><td>${bdg(x.s)}</td><td>${x.u}</td><td><button onclick="ficha('${x.id}')">Ficha / QR</button></td></tr>`).join("")}
+function ficha(i){const x=DB.eq.find(e=>e.id==i);if(!x)return toast("Código no encontrado");const h=DB.inc.filter(a=>a.eq==i).map(a=>`<li>${a.f.slice(0,10)} · ${a.d} → ${a.dg||a.s}</li>`).join("")+DB.man.filter(a=>a.eq==i).map(a=>`<li>${a.f} · ${a.t}: ${a.nt} (${a.s})</li>`).join("");
+modal(`<h3 class="gl">${x.id} · ${x.n}</h3><div class="row"><div style="flex:0 0 150px;background:#fff;padding:8px;border-radius:8px">${qr("SIGMALAB|"+x.id)}</div><div>${x.t}<br>${bdg(x.s)}<br>${x.u}</div></div><h3 style="font-size:12px">Historial técnico</h3><ul>${h||"<li>Sin registros</li>"}</ul><div class="row"><button onclick="reportar('${x.id}')">Reportar falla</button><button onclick="cls()">Cerrar</button></div>`)}
+function scan(){modal(`<h3 class="gl">Escanear QR</h3><p class="tag">Simulación: ingresa el contenido del QR (ej. SIGMALAB|EQ-003) o el código.</p><input id="sq" placeholder="SIGMALAB|EQ-003"><div class="row"><button onclick="ficha($('#sq').value.split('|').pop().trim().toUpperCase())">Buscar</button><button onclick="cls()">Cancelar</button></div>`)}
+function newEq(){modal(`<h3 class="gl">Nuevo equipo</h3><label>NOMBRE</label><input id="a1"><label>TIPO</label><select id="a2"><option>Computadora<option>Proyector<option>Impresora<option>Red</select><label>UBICACIÓN</label><input id="a3"><div class="row"><button onclick="addEq()">Guardar</button><button onclick="cls()">Cancelar</button></div>`)}
+function addEq(){const n=$("#a1").value.trim();if(!n)return toast("Falta el nombre");const c="EQ-"+String(DB.eq.length+1).padStart(3,"0");DB.eq.push({id:c,n,t:$("#a2").value,s:"Operativo",u:$("#a3").value||"—"});log("Alta de equipo "+c);cls();render();toast("Equipo "+c+" registrado con QR")}
+function inc(){const eqs=DB.eq.map(x=>`<option value="${x.id}">${x.id} · ${x.n}`).join("");
+return `<div class="pn"><h3>Reportar incidencia</h3><div class="row"><select id="ie">${eqs}</select><input id="id" placeholder="Describe la falla" style="flex:3"><button onclick="addInc()">Enviar</button></div></div><div class="pn" style="margin-top:12px"><h3>Seguimiento</h3><div class="tw"><table><thead><tr><th>#</th><th>Equipo</th><th>Falla</th><th>Reporta</th><th>Estado</th><th>Técnico</th><th>Acción</th></tr></thead><tbody>${DB.inc.slice().reverse().map(x=>`<tr><td>${x.id}</td><td>${x.eq}</td><td>${x.d}</td><td>${x.p}</td><td>${bdg(x.s)}</td><td>${x.tec||"—"}</td><td>${acts(x)}</td></tr>`).join("")}</tbody></table></div></div>`}
+function acts(x){let a="";if(x.s=="Abierta"){if(U.r=="admin")a+=`<button onclick="asig(${x.id})">Asignar</button>`;if(U.r=="tecnico")a+=`<button onclick="setInc(${x.id},'Asignada','${U.n}')">Tomar</button>`}
+if(x.s=="Asignada"&&can("close")&&(U.r=="admin"||x.tec==U.n))a+=`<button onclick="setInc(${x.id},'Proceso')">Iniciar</button>`;
+if(x.s=="Proceso"&&can("close")&&(U.r=="admin"||x.tec==U.n))a+=`<button onclick="cerrar(${x.id})">Cerrar</button>`;return a||"—"}
+function reportar(i){cls();V="inc";render();setTimeout(()=>{$("#ie").value=i;$("#id").focus()},50)}
+function addInc(){const d=$("#id").value.trim();if(!d)return toast("Describe la falla");DB.inc.push({id:id(DB.inc),eq:$("#ie").value,d,p:U.n,s:"Abierta",tec:"",dg:"",f:now(),t0:Date.now(),hrs:0});log("Incidencia reportada en "+$("#ie").value);render();toast("Incidencia registrada")}
+function asig(i){modal(`<h3 class="gl">Asignar técnico</h3><select id="at">${TECS.map(t=>`<option>${t}`).join("")}</select><div class="row"><button onclick="setInc(${i},'Asignada',$('#at').value);cls()">Asignar</button><button onclick="cls()">Cancelar</button></div>`)}
+function setInc(i,s,t){const x=DB.inc.find(a=>a.id==i);x.s=s;if(t)x.tec=t;const e=DB.eq.find(a=>a.id==x.eq);if(s=="Proceso"&&e)e.s="En reparación";log("Incidencia #"+i+" → "+s);render();toast("Estado: "+s)}
+function cerrar(i){modal(`<h3 class="gl">Cerrar incidencia #${i}</h3><label>DIAGNÓSTICO</label><textarea id="dg" rows="3"></textarea><div class="row"><button onclick="doClose(${i})">Cerrar caso</button><button onclick="cls()">Cancelar</button></div>`)}
+function doClose(i){const dg=$("#dg").value.trim();if(!dg)return toast("El diagnóstico es obligatorio");const x=DB.inc.find(a=>a.id==i);x.s="Cerrada";x.dg=dg;x.hrs=x.t0?+((Date.now()-x.t0)/36e5).toFixed(2):2;const e=DB.eq.find(a=>a.id==x.eq);if(e)e.s="Operativo";log("Incidencia #"+i+" cerrada");cls();render();toast("Caso cerrado")}
+function man(){return `<div class="pn"><h3>Programar mantenimiento</h3><div class="row"><select id="me">${DB.eq.map(x=>`<option value="${x.id}">${x.id} · ${x.n}`).join("")}</select><select id="mt"><option>Preventivo<option>Correctivo</select><input id="mf" type="date" value="2026-12-15"><input id="mn" placeholder="Nota"><button onclick="addMan()">Programar</button></div></div><div class="pn" style="margin-top:12px"><div class="tw"><table><thead><tr><th>Equipo</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th>Nota</th><th></th></tr></thead><tbody>${DB.man.map(x=>`<tr><td>${x.eq}</td><td>${x.t}</td><td>${x.f}</td><td>${bdg(x.s)}</td><td>${x.nt}</td><td>${x.s!="Hecho"?`<button onclick="doneMan(${x.id})">Marcar hecho</button>`:""}</td></tr>`).join("")}</tbody></table></div></div>`}
+function addMan(){DB.man.push({id:id(DB.man),eq:$("#me").value,t:$("#mt").value,f:$("#mf").value,s:"Programado",nt:$("#mn").value||"—"});log("Mantenimiento programado "+$("#me").value);render();toast("Mantenimiento programado")}
+function doneMan(i){DB.man.find(a=>a.id==i).s="Hecho";log("Mantenimiento #"+i+" realizado");render();toast("Registrado como hecho")}
+function res(){const oc=DB.res.filter(r=>r.d==day);const tl=Array.from({length:14},(_,k)=>{const h=7+k,x=oc.find(r=>h>=r.a&&h<r.b);return `<div class="${x?"x":""}" title="${x?x.m:"Libre"}">${h}</div>`}).join("");
+return `<div class="pn"><h3>Agenda · Lab Cómputo 1</h3><div class="row"><input type="date" id="rd" value="${day}" onchange="day=this.value;render()"><select id="ra">${[...Array(14)].map((_,k)=>`<option value="${7+k}">${7+k}:00`).join("")}</select><select id="rb">${[...Array(14)].map((_,k)=>`<option value="${8+k}">${8+k}:00`).join("")}</select><input id="rm" placeholder="Motivo / curso"><button onclick="addRes()">Reservar</button></div><div class="tag">Ocupación del día (horas 7–20, rojo = ocupado)</div><div class="tl">${tl}</div></div><div class="pn" style="margin-top:12px"><div class="tw"><table><thead><tr><th>Fecha</th><th>Horario</th><th>Responsable</th><th>Motivo</th><th></th></tr></thead><tbody>${DB.res.slice().sort((a,b)=>a.d+a.a>b.d+b.a?1:-1).map(r=>`<tr><td>${r.d}</td><td>${r.a}:00–${r.b}:00</td><td>${r.p}</td><td>${r.m}</td><td>${r.p==U.n||U.r=="admin"?`<button onclick="delRes(${r.id})">Cancelar</button>`:""}</td></tr>`).join("")}</tbody></table></div></div>`}
+function addRes(){const a=+$("#ra").value,b=+$("#rb").value,m=$("#rm").value.trim();if(b<=a)return toast("La hora fin debe ser mayor");if(!m)return toast("Indica el motivo");
+if(DB.res.some(r=>r.d==day&&a<r.b&&b>r.a)){DB.blocked++;save();return toast("⚠ Horario superpuesto: reserva rechazada")}
+DB.res.push({id:id(DB.res),d:day,a,b,p:U.n,m});log("Reserva "+day+" "+a+"-"+b);render();toast("Reserva confirmada")}
+function delRes(i){DB.res=DB.res.filter(r=>r.id!=i);log("Reserva #"+i+" cancelada");render()}
+function aud(){return `<div class="pn"><div class="row"><h3 style="flex:3">Registro de auditoría</h3><button onclick="DB=seed();save();render();toast('Datos demo restablecidos')">Restablecer demo</button></div><div class="tw"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th></tr></thead><tbody>${DB.aud.slice(0,60).map(x=>`<tr><td>${x.t}</td><td>${x.u}</td><td>${x.a}</td></tr>`).join("")||"<tr><td colspan=3>Sin registros</td></tr>"}</tbody></table></div></div>`}
+</script></body></html>
